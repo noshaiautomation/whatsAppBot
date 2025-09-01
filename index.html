@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mo Chatbot Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
+    #chat-container { max-width: 500px; margin: 50px auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; height: 600px; }
+    #messages { flex: 1; padding: 20px; overflow-y: auto; }
+    .message { margin-bottom: 15px; padding: 10px 15px; border-radius: 20px; max-width: 80%; }
+    .user { background: #DCF8C6; align-self: flex-end; }
+    .bot { background: #E5E5EA; align-self: flex-start; }
+    #input-container { display: flex; border-top: 1px solid #ddd; }
+    #user-input { flex: 1; padding: 15px; border: none; outline: none; border-radius: 0 0 0 10px; font-size: 16px; }
+    #send-btn { padding: 15px; border: none; background: #007bff; color: white; cursor: pointer; font-size: 16px; border-radius: 0 0 10px 0; }
+    #send-btn:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+
+<div id="chat-container">
+  <div id="messages"></div>
+  <div id="input-container">
+    <input type="text" id="user-input" placeholder="Type your message..." />
+    <button id="send-btn">Send</button>
+  </div>
+</div>
+
+<script>
+  const webhookUrl = "https://n8n.srv846726.hstgr.cloud/webhook-test/df689c06-a70a-4ffe-80bc-72cacf9084f6";
+  const messagesDiv = document.getElementById("messages");
+  const inputField = document.getElementById("user-input");
+  const sendBtn = document.getElementById("send-btn");
+
+  function appendMessage(text, sender) {
+    const msgDiv = document.createElement("div");
+    msgDiv.classList.add("message", sender);
+    msgDiv.textContent = text;
+    messagesDiv.appendChild(msgDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+
+async function sendMessage() {
+  const userMessage = inputField.value.trim();
+  if (!userMessage) return;
+
+  appendMessage(userMessage, "user");
+  inputField.value = "";
+  inputField.disabled = true;
+  sendBtn.disabled = true;
+
+  // Show waiting message
+  const waitingMsg = document.createElement("div");
+  waitingMsg.classList.add("message", "bot");
+  waitingMsg.textContent = "Bot is typing...";
+  messagesDiv.appendChild(waitingMsg);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+  try {
+    // Wait 6 seconds before fetching
+    await new Promise(resolve => setTimeout(resolve, 45000));
+
+    const response = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chatInput: userMessage, name: "Test User" })
+    });
+    const data = await response.json();
+
+    // Remove waiting message
+    messagesDiv.removeChild(waitingMsg);
+
+    if (data?.output) {
+      appendMessage(data.output, "bot");
+    } else {
+      appendMessage("No response from bot", "bot");
+    }
+  } catch (err) {
+    console.error(err);
+    messagesDiv.removeChild(waitingMsg);
+    appendMessage("Error sending message", "bot");
+  } finally {
+    inputField.disabled = false;
+    sendBtn.disabled = false;
+    inputField.focus();
+  }
+}
+
+  sendBtn.addEventListener("click", sendMessage);
+  inputField.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") sendMessage();
+  });
+
+  // Start with greeting
+  appendMessage(`Hi Test User! I can help you with:
+• Bulk Orders: Pantry, Household, Baby, Seasonal, Office, Custom
+• Errands: Laundry, Groceries, Food Delivery, Car Wash, Flowers`, "bot");
+</script>
+
+
+</body>
+</html>
