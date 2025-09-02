@@ -1,101 +1,256 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mo Chatbot Demo</title>
+  <title>WhatsApp Bot Demo</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
-    #chat-container { max-width: 500px; margin: 50px auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; height: 600px; }
-    #messages { flex: 1; padding: 20px; overflow-y: auto; }
-    .message { margin-bottom: 15px; padding: 10px 15px; border-radius: 20px; max-width: 80%; }
-    .user { background: #DCF8C6; align-self: flex-end; }
-    .bot { background: #E5E5EA; align-self: flex-start; }
-    #input-container { display: flex; border-top: 1px solid #ddd; }
-    #user-input { flex: 1; padding: 15px; border: none; outline: none; border-radius: 0 0 0 10px; font-size: 16px; }
-    #send-btn { padding: 15px; border: none; background: #007bff; color: white; cursor: pointer; font-size: 16px; border-radius: 0 0 10px 0; }
-    #send-btn:hover { background: #0056b3; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .chat-container {
+      width: 400px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-box {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      background: #eef2f3;
+    }
+    .message {
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 10px;
+      max-width: 75%;
+      word-wrap: break-word;
+    }
+    .user {
+      background: #10b981;
+      color: white;
+      align-self: flex-end;
+    }
+    .bot {
+      background: #e5e7eb;
+      align-self: flex-start;
+    }
+    .input-container {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+    input {
+      flex: 1;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+    }
+    button {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #059669;
+    }
   </style>
 </head>
 <body>
+  <div class="chat-container">
+    <div id="chat-box" class="chat-box"></div>
+    <div class="input-container">
+      <input id="user-input" type="text" placeholder="Type your message...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
 
-<div id="chat-container">
-  <div id="messages"></div>
-  <div id="input-container">
-    <input type="text" id="user-input" placeholder="Type your message..." />
-    <button id="send-btn">Send</button>
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const userInput = document.getElementById('user-input');
+
+    // Your webhook endpoint here
+    const WEBHOOK_URL = "https://n8n.srv846726.hstgr.cloud/webhook1-test/df689c06-a70a-4ffe-80bc-72cacf9084f6"; 
+
+    function appendMessage(text, sender) {
+      const msg = document.createElement('div');
+      msg.classList.add('message', sender);
+      msg.innerText = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      appendMessage(message, 'user');
+      userInput.value = '';
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+
+        const data = await response.json();
+        appendMessage(data.reply || "⚠️ No reply from bot", 'bot');
+      } catch (error) {
+        console.error("Error:", error);
+        appendMessage("❌ Error connecting to bot", 'bot');
+      }
+    }
+  </script>
+</body>
+</html> -->
+
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WhatsApp-style Demo Chat (n8n)</title>
+<style>
+:root{--bg:#0b1220;--card:#ffffff;--muted:#f3f4f6;--accent:#10b981;--bot:#eef2ff;--me:#d1f7c4}
+body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#0b1220 0%, #071021 100%); color:#0b1220; margin:0; padding:28px; display:flex; align-items:flex-start; justify-content:center; min-height:100vh}
+.frame{width:420px; background:var(--card); border-radius:12px; box-shadow:0 12px 40px rgba(2,6,23,.6); overflow:hidden; display:flex; flex-direction:column}
+header{background:#071032; color:#fff; padding:18px 20px}
+header h1{margin:0;font-size:18px}
+.subtitle{font-size:12px; opacity:.9; margin-top:6px}
+.messages{padding:16px; height:520px; overflow:auto; display:flex; flex-direction:column; gap:10px; background:linear-gradient(180deg,#f8fafc 0,#f3f4f6 100%)}
+.bubble{max-width:78%; padding:12px 14px; border-radius:12px; line-height:1.3; box-shadow:0 2px 6px rgba(2,6,23,.04); white-space:pre-wrap}
+.bot{align-self:flex-start; background:var(--bot); color:#0b1220}
+.me{align-self:flex-end; background:var(--me); color:#052e12}
+.controls{display:flex; gap:8px; padding:12px; border-top:1px solid #eef2f3; background:#fff}
+input[type="text"]{flex:1; padding:10px 12px; border-radius:10px; border:1px solid #e6e9ee; outline:none; font-size:14px}
+button.send{background:#0ea5e9; color:white; border:0; padding:10px 14px; border-radius:10px; cursor:pointer}
+.choices{display:flex; gap:8px; flex-wrap:wrap; padding:8px 16px}
+.chip{background:#0ea5e9;color:#fff;padding:8px 12px;border-radius:999px;cursor:pointer;font-size:13px;border:0}
+.loader{width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;border-top-color:#0ea5e9; animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="frame" role="application" aria-label="Demo chat">
+  <header>
+    <h1>Demo Chatbot (n8n)</h1>
+    <div class="subtitle">Start a chat. Example: "I want Pantry Box" or "Pick up my laundry at 7pm"</div>
+  </header>
+
+  <div class="messages" id="messages">
+    <div class="bubble bot">
+Hi there! Welcome to Mo, your personal assistant for errands and essentials.
+
+I can help you with:
+📦 Bulk Orders – Get boxes and subscriptions delivered to you
+🏃 Fetch & Errands – I can pick up or deliver almost anything
+
+Just type what you need, or reply with Bulk or Fetch to get started!
+    </div>
+  </div>
+
+  <div class="choices" id="choices" style="display:none"></div>
+
+  <div class="controls">
+    <input id="input" type="text" placeholder="Type a message…" autocomplete="off" />
+    <button id="send" class="send">Send</button>
   </div>
 </div>
 
 <script>
-  const webhookUrl = "https://n8n.srv846726.hstgr.cloud/webhook-test/df689c06-a70a-4ffe-80bc-72cacf9084f6";
-  const messagesDiv = document.getElementById("messages");
-  const inputField = document.getElementById("user-input");
-  const sendBtn = document.getElementById("send-btn");
+// Replace with your n8n webhook URL
+const WEBHOOK_URL = "https://n8n.srv846726.hstgr.cloud/webhook-test/df689c06-a70a-4ffe-80bc-72cacf9084f6";
 
-  function appendMessage(text, sender) {
-    const msgDiv = document.createElement("div");
-    msgDiv.classList.add("message", sender);
-    msgDiv.textContent = text;
-    messagesDiv.appendChild(msgDiv);
-    messagesDiv.scrollTop = messagesDiv.scrollHeight;
-  }
+const msgsEl = document.getElementById('messages');
+const inp = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const choicesEl = document.getElementById('choices');
 
-  async function sendMessage() {
-  const userMessage = inputField.value.trim();
-  if (!userMessage) return;
+function appendBubble(text, who='bot') {
+  const el = document.createElement('div');
+  el.className = 'bubble ' + (who==='me' ? 'me' : 'bot');
+  el.textContent = text;
+  msgsEl.appendChild(el);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
 
-  appendMessage(userMessage, "user");
-  inputField.value = "";
-  inputField.disabled = true;
-  sendBtn.disabled = true;
+function setChoices(list) {
+  choicesEl.innerHTML = '';
+  if (!Array.isArray(list) || list.length === 0) { choicesEl.style.display = 'none'; return; }
+  choicesEl.style.display = 'flex';
+  list.forEach(label => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.textContent = label;
+    btn.onclick = () => { inp.value = label; send(); };
+    choicesEl.appendChild(btn);
+  });
+}
 
-  const waitingMsg = document.createElement("div");
-  waitingMsg.classList.add("message", "bot");
-  waitingMsg.textContent = "Bot is typing...";
-  messagesDiv.appendChild(waitingMsg);
-  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+async function send() {
+  const message = inp.value.trim();
+  if (!message) return;
+  appendBubble(message, 'me');
+  inp.value = '';
+  setChoices([]);
+
+  const loading = document.createElement('div');
+  loading.className = 'bubble bot';
+  loading.innerHTML = '<span class="loader"></span> Processing...';
+  msgsEl.appendChild(loading);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
 
   try {
-    const response = await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chatInput: userMessage })
+    const body = { sessionId: 'demo-session', action: 'sendMessage', chatInput: message, name: 'Demo User' };
+
+    // Use a CORS proxy if needed (only for local testing)
+    const res = await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
     });
 
-    const data = await response.json();
-    messagesDiv.removeChild(waitingMsg);
+    let data;
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) data = await res.json();
+    else { const txt = await res.text(); data = { reply: txt }; }
 
-    if (data.output) {
-  appendMessage(data.output, "bot");  
-  if (data.choices && data.choices.length > 0) {
-    appendMessage("Options: " + data.choices.join(", "), "bot");
-  }
-} else {
-  appendMessage("No response from bot", "bot");
-}
+    let reply = '', choices = [];
+    if (Array.isArray(data) && data[0]?.json) {
+      reply = data[0].json.reply ?? data[0].json.text ?? '';
+      choices = data[0].json.choices ?? [];
+    } else {
+      reply = data.reply ?? data.text ?? '';
+      choices = data.choices ?? [];
+    }
 
+    loading.remove();
+    appendBubble(reply || '(no reply)');
+    setChoices(Array.isArray(choices) ? choices : []);
   } catch (err) {
+    loading.remove();
+    appendBubble('Error contacting bot. Check webhook URL and CORS.', 'bot');
     console.error(err);
-    messagesDiv.removeChild(waitingMsg);
-    appendMessage("Error sending message", "bot");
-  } finally {
-    inputField.disabled = false;
-    sendBtn.disabled = false;
-    inputField.focus();
   }
 }
 
-  sendBtn.addEventListener("click", sendMessage);
-  inputField.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") sendMessage();
-  });
-
-  // Start with greeting
-  appendMessage(`Hi Test User! I can help you with:
-• Bulk Orders: Pantry, Household, Baby, Seasonal, Office, Custom
-• Errands: Laundry, Groceries, Food Delivery, Car Wash, Flowers`, "bot");
+sendBtn.addEventListener('click', send);
+inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
 </script>
-
 </body>
 </html>
