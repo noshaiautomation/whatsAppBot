@@ -41,7 +41,7 @@
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
   }
 
-async function sendMessage() {
+  async function sendMessage() {
   const userMessage = inputField.value.trim();
   if (!userMessage) return;
 
@@ -50,7 +50,6 @@ async function sendMessage() {
   inputField.disabled = true;
   sendBtn.disabled = true;
 
-  // Show waiting message
   const waitingMsg = document.createElement("div");
   waitingMsg.classList.add("message", "bot");
   waitingMsg.textContent = "Bot is typing...";
@@ -58,24 +57,24 @@ async function sendMessage() {
   messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
   try {
-    // Wait 6 seconds before fetching
-    await new Promise(resolve => setTimeout(resolve, 45000));
-
     const response = await fetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chatInput: userMessage, name: "Test User" })
+      body: JSON.stringify({ chatInput: userMessage })
     });
-    const data = await response.json();
 
-    // Remove waiting message
+    const data = await response.json();
     messagesDiv.removeChild(waitingMsg);
 
-    if (data?.output) {
-      appendMessage(data.output, "bot");
-    } else {
-      appendMessage("No response from bot", "bot");
-    }
+    if (data.output) {
+  appendMessage(data.output, "bot");  
+  if (data.choices && data.choices.length > 0) {
+    appendMessage("Options: " + data.choices.join(", "), "bot");
+  }
+} else {
+  appendMessage("No response from bot", "bot");
+}
+
   } catch (err) {
     console.error(err);
     messagesDiv.removeChild(waitingMsg);
@@ -97,7 +96,6 @@ async function sendMessage() {
 • Bulk Orders: Pantry, Household, Baby, Seasonal, Office, Custom
 • Errands: Laundry, Groceries, Food Delivery, Car Wash, Flowers`, "bot");
 </script>
-
 
 </body>
 </html>
